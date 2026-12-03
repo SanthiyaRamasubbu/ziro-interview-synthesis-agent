@@ -1,0 +1,5 @@
+streamlit
+pydantic
+litellm
+python-dotenv
+plotly
