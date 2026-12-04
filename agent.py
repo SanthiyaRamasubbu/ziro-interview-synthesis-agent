@@ -361,17 +361,18 @@ def _build_safe_fallback(
 
 def run_candidate_synthesis(
     eval_input: EvaluationInput,
-    model_name: str = DEFAULT_MODEL,
+    model: Optional[str] = None,
     api_key: Optional[str] = None,
 ) -> SynthesisOutput:
+    resolved_model = (model or "").strip() or os.getenv("LLM_MODEL", DEFAULT_MODEL)
     weights = get_weights_for_seniority(eval_input.seniority)
     guardrail_warnings = validate_inputs_safely(eval_input)
-    resolved_key = _resolve_api_key(api_key, model_name)
+    resolved_key = _resolve_api_key(api_key, resolved_model)
     user_prompt = _build_user_prompt(eval_input, weights, guardrail_warnings)
 
     try:
         llm_result = _call_llm_with_retry(
-            primary_model=model_name,
+            primary_model=resolved_model,
             user_prompt=user_prompt,
             api_key=resolved_key,
         )
